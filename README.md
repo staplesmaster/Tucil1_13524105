@@ -5,12 +5,12 @@
 Program ini merupakan solver untuk permainan **Queens**, sebuah puzzle di mana pemain harus menempatkan tepat satu queen pada setiap baris papan berukuran N×N dengan aturan:
 
 1. Setiap baris, kolom, dan wilayah warna hanya boleh memiliki tepat satu queen.
-2. Tidak ada dua queen yang bersebelahan, termasuk secara diagonal.
+2. Tidak ada dua queen yang bersebelahan, termasuk secara diagonal yang berdekatan.
 
 Program menyediakan dua pilihan algoritma penyelesaian:
 
-- **Backtracking** — melakukan validasi parsial di setiap langkah dan mundur ketika ditemukan konflik, sehingga jauh lebih efisien.
-- **Brute Force Murni** — mengenumerasi seluruh kemungkinan kombinasi penempatan dan memvalidasi setiap kombinasi secara utuh di akhir.
+- **Backtracking** — melakukan validasi di setiap langkah dan mundur ketika ditemukan konflik, sehingga jauh lebih efisien.
+- **Brute Force Murni** — mengiterasi seluruh kemungkinan kombinasi penempatan dan memvalidasi setiap kombinasi secara utuh di akhir.
 
 Program juga menyediakan opsi untuk menampilkan setiap iterasi secara live, serta menyimpan solusi ke file `.txt`.
 
