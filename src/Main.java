@@ -1,11 +1,14 @@
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
 
 class Main {
+
 
     public static void main(String[] args) {
         List<char[]> array = new ArrayList<>();
@@ -26,43 +29,46 @@ class Main {
                         break;
                     }
                 }
-
                 if (pilihanInput == 1){
+                    array.clear();
                     s.nextLine();
                     manualInputParse(array, s);
                     while (array.size() != array.get(0).length){
                         System.out.println("Input Anda Tidak Berukuran NxN");
                         System.out.println("Masukan Input Kembali: ");
+                        array.clear();
                         s.nextLine();
                         manualInputParse(array, s);
                     }
                     while (array.size() < 4 || array.get(0).length < 4) {
                         System.out.println("Input Anda lebih kecil dari 4x4");
                         System.out.println("Masukan Input Kembali: ");
+                        array.clear();
                         s.nextLine();
                         manualInputParse(array, s);
                     } 
-
                     System.out.print("Row = ");
                     System.out.println(array.size());
                     System.out.print("Col = ");
                     System.out.println(array.get(0).length);
                     System.out.println("");
-                    solverBruteForce(array);
 
                 }else if (pilihanInput == 2){
+                    array.clear();
                     s.nextLine();
                     txtInputParse(array, s);
 
                     while (array.size() != array.get(0).length) {
                         System.out.println("File Input Anda Tidak Berukuran NxN");
                         System.out.println("Masukan Input Kembali");
+                        array.clear();
                         s.nextLine();
                         txtInputParse(array, s);
                     }
                     while (array.size() < 4 || array.get(0).length < 4) {
                         System.out.println("File Input Anda lebih kecil dari 4x4");
                         System.out.println("Masukan Input Kembali");
+                        array.clear();
                         s.nextLine();
                         txtInputParse(array, s);
                     }
@@ -71,33 +77,76 @@ class Main {
                     System.out.print("Col = ");
                     System.out.println(array.get(0).length);
                     System.out.println("");
-                    
-                    long waktuMulai = System.nanoTime();
-                    solverBruteForce(array);
-                    long waktuSelesai = System.nanoTime();
-                    long durasi = waktuSelesai - waktuMulai;
-                    double durasiMili = durasi / 1000000;
-                    System.out.print("Waktu eksekusi: ");
-                    System.out.print(durasiMili);
-                    System.out.println("ms");
-                   
 
                 }else if (pilihanInput == 3){
                     break;
+                }
+
+                if (pilihanInput == 1 || pilihanInput == 2){
+                
+                    List<char[]> arrayCopy = copyArray(array);
+
+                    System.out.println("Masukan Pilihan Algoritma: ");
+                    System.out.println("[1] Backtracking [2] Pure Brute Force");
+                    System.out.print("> ");
+                    int pilihanAlgo = s.nextInt();
+                    while (pilihanAlgo != 1 && pilihanAlgo != 2) { 
+                        System.out.println("Input Tidak Valid (Pilih [1] atau [2])");
+                        pilihanAlgo = s.nextInt();
+                    }
+                    s.nextLine();
+
+                    System.out.println("Apakah ingin menampilkan setiap iterasi? ");
+                    System.out.println("Saran: Untuk N besar disarankan untuk tidak melakukan print setiap iterasi");
+                    System.out.println("[1] Ya [2] Tidak");
+                    System.out.print("> ");
+                    int pilihanLiveUpdate = s.nextInt();
+                    while (pilihanLiveUpdate != 1 && pilihanLiveUpdate != 2) { 
+                        System.out.println("Input Tidak Valid (Pilih [1] atau [2])");
+                        pilihanAlgo = s.nextInt();
+                    }
+                    s.nextLine();
+                    long waktuMulai = System.nanoTime();
+                    long result; 
+                    List<Point> queens = new ArrayList<>();
+
+                    if (pilihanAlgo == 1){
+                        result = solverBacktrack(arrayCopy, queens, pilihanLiveUpdate);
+                    } else {
+                        result = solverBruteForce(arrayCopy, queens, pilihanLiveUpdate);
+                    }
+                    long waktuSelesai = System.nanoTime();
+                    long durasi = waktuSelesai - waktuMulai;
+                    double durasiMili = durasi / 1_000_000.0;
+
+                    
+                    System.out.println("\nHasil Akhir:");
+                    arrayWithQueens(arrayCopy, queens);
+                    printArray(arrayCopy);
+
+                    System.out.printf("Waktu pencarian: %.2f ms%n", durasiMili);
+                    System.out.println("Banyak kasus yang ditinjau: " + result + " kasus");
+
+                    
+                    System.out.print("Apakah Anda ingin menyimpan solusi? (Ya/Tidak): ");
+                    String jawaban = s.nextLine().trim();
+                    if (jawaban.equalsIgnoreCase("Ya") || jawaban.equalsIgnoreCase("y")){
+                        System.out.print("Masukan nama file output (contoh: solusi.txt): ");
+                        String namaFile = s.nextLine().trim();
+                        saveSolution(arrayCopy, queens, durasiMili, result, namaFile);
+                    }
                 }
             }
         } 
     }
 
-    public static void solverBacktrack(List<char[]> array){
+     public static long solverBacktrack(List<char[]> array, List<Point> queens, int pilihanLiveUpdate){
         int nRow = array.size();
         int nCol = array.get(0).length;
         int row = 0;
         int col = 0;
         boolean backtrack = false;
-        int counter = 0;
-        
-        List<Point> queens = new ArrayList<>();
+        long counter = 0;
     
         while(row < nRow){
             Point pNow = new Point();
@@ -108,47 +157,46 @@ class Main {
             
             while (col < nCol){
                 pNow.z = array.get(row)[col];
+                counter++;
+            
                 if (validPointPositionBacktrack(pNow, queens, nRow, nCol) && !backtrack){
                     valid = true;
                     break;
-                }
-                else{
+                } else {
                     pNow.y++;
                     col++;
                     backtrack = false;
+                }
+                if (pilihanLiveUpdate == 1){
+                    arrayWithQueensPrint(array, queens);
                 }
             }
             if (valid){
                 row++;
                 col = 0;
                 queens.add(pNow);
-            }else{
+            } else {
+                if (row == 0){
+                    System.out.println("\nSistem tidak punya solusi");
+                    return counter;
+                }
                 row -= 1;
                 col = queens.get(row).y;
                 queens.removeLast();
                 backtrack = true;
             }
-            counter++;
-            
         }
          
-        System.out.println("Hasil: ");
-        arrayWithQueens(array, queens);
-        printArray(array);
+        return counter;
     }
 
-    public static void solverBruteForce (List<char[]> array){
+    public static long solverBruteForce(List<char[]> array, List<Point> queensResult, int pilihanLiveUpdate){
         int nRow = array.size();
         int nCol = array.get(0).length;
-        int row = 0;
-        int col = 0;
+        long[] counter = {0};
         int currentRow = 0;
-        
-        boolean solve = false;
-
         List<Point> queens = new ArrayList<>();
         
-        // 1. Queens berada pada kolom pertama pada semua row sebagai state awal (pasti tidak valid)
         for (int i = 0; i < nRow; i++){
             Point pNow = new Point();
             pNow.x = i;
@@ -161,60 +209,21 @@ class Main {
             if (currentRow == 0){
                 currentRow++;
             }
-            row = 0;
             while (queens.get(currentRow).y < nCol){
-                for (int i = 0; i < currentRow; i++){
-                    queens.get(i).y = 0;
-                    queens.get(i).z = array.get(i)[0];
-                }
                 if (queens.get(currentRow).y == 0){
                     queens.get(currentRow).y++;
                     queens.get(currentRow).z = array.get(currentRow)[queens.get(currentRow).y];
                     continue;
                 }
-                while (row != currentRow){
-                    if (row == 0){
-                        for (int i = 0; i < nCol; i++){
-                            if (validQueensBruteForce(queens)){
-                                arrayWithQueens(array, queens);
-                                printArray(array);
-                                return;
-                            }
-                            queens.get(row).y++;
-                            if (queens.get(row).y == nCol){
-                                queens.get(row).y--;
-                            }
-                            queens.get(row).z = array.get(row)[queens.get(row).y];
-                            arrayWithQueensPrint(array, queens);
-                            
-                        }
-                        row++;
-                    }else{
-                        queens.get(row).y++;
-                        if (queens.get(row).y != nCol){
-                            queens.get(row).z = array.get(row)[queens.get(row).y];
-                            row = 0;
-                            
-                        }else{
-                            queens.get(row).y--;
-                            row++;
-                        }
+                    if (iterateRows(0, currentRow, nCol, array, queens, counter, pilihanLiveUpdate)) {
+                        queensResult.addAll(queens);
+                        return counter[0];
                     }
-                    
-                }
                 queens.get(currentRow).y++;
                 if (queens.get(currentRow).y != nCol){
                     queens.get(currentRow).z = array.get(currentRow)[queens.get(currentRow).y];
-                    row = 0;
-                    
                 }
                 
-                
-            
-
-            }
-            if (currentRow == 8){
-                System.out.println("Apa aja");
             }
             
             queens.get(currentRow).y--;
@@ -222,9 +231,50 @@ class Main {
                 currentRow++;
             }
         }
-        System.out.println("Sistem tidak punya solusi");
-            
+        System.out.println("\nSistem tidak punya solusi");
+        return counter[0];
+    }
+    
 
+
+    public static boolean iterateRows(int row, int currentRow, int nCol, List<char[]> array, List<Point> queens, long[] counter, int pilihanLiveUpdate) {
+        if (row == currentRow) {
+            counter[0]++;
+            if (pilihanLiveUpdate == 1){
+                arrayWithQueensPrint(array, queens);
+            }
+            return validQueensBruteForce(queens);
+        }
+        for (int col = 0; col < nCol; col++) {
+            queens.get(row).y = col;
+            queens.get(row).z = array.get(row)[col];
+            if (iterateRows(row + 1, currentRow, nCol, array, queens, counter, pilihanLiveUpdate)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static List<char[]> copyArray(List<char[]> array){
+        List<char[]> copy = new ArrayList<>();
+        for (char[] row : array){
+            copy.add(row.clone());
+        }
+        return copy;
+    }
+
+    public static void saveSolution(List<char[]> array, List<Point> queens, double durasiMili, long kasus, String filename){
+        try (FileWriter fw = new FileWriter("../test/" + filename)){
+            for (char[] row : array){
+                fw.write(new String(row));
+                fw.write("\n");
+            }
+            fw.write(String.format("Waktu pencarian: %.2f ms\n", durasiMili));
+            fw.write("Banyak kasus yang ditinjau: " + kasus + " kasus\n");
+            System.out.println("Solusi berhasil disimpan ke: ../test/" + filename);
+        } catch (IOException e){
+            System.out.println("Gagal menyimpan file: " + e.getMessage());
+        }
     }
         
 
@@ -270,8 +320,10 @@ class Main {
         for (char[] row : array){
             copy.add(row.clone());
         }
-        for (int i = 0; i < p.size(); i++){
-            copy.get(i)[p.get(i).y] = '#';
+        for (int i = 0; i < p.size() && i < copy.size(); i++){
+            if (p.get(i).y >= 0 && p.get(i).y < copy.get(i).length){
+                copy.get(i)[p.get(i).y] = '#';
+            }
         }
         printArray(copy);
     }
@@ -291,9 +343,8 @@ class Main {
 
     }
 
-
     public static void txtInputParse(List<char[]> array, Scanner s) {
-        System.out.print("Masukan nama file (Misal: Test.ffsfstxt): ");
+        System.out.print("Masukan nama file (Misal: Test.txt): ");
         String filename = s.nextLine();
 
         File file = new File("../test/" + filename);
@@ -331,7 +382,6 @@ class Main {
         }
         return false;
     }
-
 
     public static List<Character> nColor (List<char[]> array){
         int nRow = array.size();
